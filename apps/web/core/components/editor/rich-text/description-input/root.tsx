@@ -11,7 +11,8 @@ import { Controller, useForm } from "react-hook-form";
 // plane imports
 import type { EditorRefApi, TExtensions } from "@plane/editor";
 import { useTranslation } from "@plane/i18n";
-import type { EFileAssetType, TNameDescriptionLoader } from "@plane/types";
+import { EFileAssetType } from "@plane/types";
+import type { TNameDescriptionLoader } from "@plane/types";
 import { getDescriptionPlaceholderI18n } from "@plane/utils";
 // components
 import { RichTextEditor } from "@/components/editor/rich-text";
@@ -232,6 +233,10 @@ export const DescriptionInput = observer(function DescriptionInput(props: Props)
         <RichTextEditor
           key={entityId}
           editable={!disabled}
+          autoTextDirection={
+            fileAssetType === EFileAssetType.ISSUE_DESCRIPTION ||
+            fileAssetType === EFileAssetType.DRAFT_ISSUE_DESCRIPTION
+          }
           ref={editorRef}
           id={entityId}
           issueSequenceId={issueSequenceId}
@@ -274,7 +279,7 @@ export const DescriptionInput = observer(function DescriptionInput(props: Props)
               return asset_id;
             } catch (error) {
               console.log("Error in uploading asset:", error);
-              throw new Error("Asset upload failed. Please try again later.");
+              throw new Error("Asset upload failed. Please try again later.", { cause: error });
             }
           }}
           duplicateFile={async (assetId: string) => {

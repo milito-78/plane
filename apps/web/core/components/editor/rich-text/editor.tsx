@@ -6,7 +6,7 @@
 
 import { forwardRef } from "react";
 // plane imports
-import { RichTextEditorWithRef } from "@plane/editor";
+import { RichTextEditorWithRef, WorkItemTextDirection } from "@plane/editor";
 import type { EditorRefApi, IRichTextEditorProps, TFileHandler } from "@plane/editor";
 import type { MakeOptional, TSearchEntityRequestPayload, TSearchResponse } from "@plane/types";
 import { cn } from "@plane/utils";
@@ -27,6 +27,7 @@ type RichTextEditorWrapperProps = MakeOptional<
   workspaceId: string;
   projectId?: string;
   issueSequenceId?: number;
+  autoTextDirection?: boolean;
 } & (
     | {
         editable: false;
@@ -44,8 +45,11 @@ export const RichTextEditor = forwardRef(function RichTextEditor(
   ref: React.ForwardedRef<EditorRefApi>
 ) {
   const {
+    autoTextDirection,
     containerClassName,
     editable,
+    editorClassName,
+    extensions = [],
     workspaceSlug,
     workspaceId,
     projectId,
@@ -98,6 +102,8 @@ export const RichTextEditor = forwardRef(function RichTextEditor(
       }}
       extendedEditorProps={{}}
       {...rest}
+      editorClassName={cn(editorClassName, autoTextDirection && "work-item-text-direction")}
+      extensions={autoTextDirection ? [...extensions, WorkItemTextDirection] : extensions}
       containerClassName={cn("relative pb-3 pl-3", containerClassName)}
     />
   );

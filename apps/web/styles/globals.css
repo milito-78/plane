@@ -5,6 +5,75 @@
 @import "./emoji.css";
 @plugin "@tailwindcss/typography";
 
+@font-face {
+  font-family: "Vazirmatn Variable";
+  src: url("@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+:root {
+  --font-body:
+    "Inter Variable", "Vazirmatn Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-heading: var(--font-body);
+  --font-code:
+    "IBM Plex Mono", "Vazirmatn Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+.editor-container,
+.editor-container.sans-serif {
+  --font-style: var(--font-body);
+}
+
+.ProseMirror pre {
+  font-family: JetBrainsMono, "Vazirmatn Variable", monospace;
+}
+
+.work-item-text-direction {
+  :where([dir]) {
+    text-align: start;
+  }
+
+  :is(ol, ul):not([data-type="taskList"]):has(> li:dir(rtl)) {
+    padding-right: calc(var(--spacing) * 7);
+
+    &:not(:has(> li:dir(ltr))) {
+      padding-left: 0;
+    }
+  }
+
+  ul[data-type="taskList"]:has(> li:dir(rtl)) {
+    padding-right: calc(var(--spacing) * 2);
+
+    &:not(:has(> li:dir(ltr))) {
+      padding-left: 0;
+    }
+  }
+
+  ul[data-type="taskList"] > li:dir(rtl) {
+    > label {
+      left: auto;
+      inset-inline-start: -5px;
+      margin-right: 0;
+      margin-inline-end: 0.15rem;
+    }
+
+    > div {
+      margin-left: 0;
+      margin-inline-start: 1.15rem;
+    }
+
+    input[type="checkbox"] {
+      margin-right: 0;
+      margin-inline-end: 0.2rem;
+    }
+  }
+}
+
 /* stickies and editor colors */
 :root {
   /* text colors */

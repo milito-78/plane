@@ -125,14 +125,16 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
         task: "Generate a proper description for this work item.",
       })
       .then((res) => {
-        if (res.response === "")
+        if (res.response === "") {
           setToast({
             type: TOAST_TYPE.ERROR,
             title: "Error!",
             message:
               "Work item title isn't informative enough to generate the description. Please try with a different title.",
           });
-        else handleAiAssistance(res.response_html);
+          return undefined;
+        }
+        return handleAiAssistance(res.response_html);
       })
       .catch((err) => {
         const error = err?.data?.error;
@@ -183,6 +185,7 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
             render={({ field: { value, onChange } }) => (
               <RichTextEditor
                 editable
+                autoTextDirection
                 id="issue-modal-editor"
                 initialValue={value ?? ""}
                 value={descriptionHtmlData}
@@ -222,7 +225,7 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
                     return asset_id;
                   } catch (error) {
                     console.log("Error in uploading issue asset:", error);
-                    throw new Error("Asset upload failed. Please try again later.");
+                    throw new Error("Asset upload failed. Please try again later.", { cause: error });
                   }
                 }}
                 duplicateFile={async (assetId: string) => {

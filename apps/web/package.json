@@ -22,6 +22,7 @@
     "@atlaskit/pragmatic-drag-and-drop-hitbox": "catalog:",
     "@bprogress/core": "catalog:",
     "@fontsource-variable/inter": "5.2.8",
+    "@fontsource-variable/vazirmatn": "catalog:",
     "@fontsource/ibm-plex-mono": "5.2.7",
     "@fontsource/material-symbols-rounded": "5.2.30",
     "@headlessui/react": "^1.7.19",

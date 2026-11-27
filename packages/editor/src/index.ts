@@ -27,3 +27,4 @@ export * from "@/types";
 
 // additional exports
 export { TrailingNode } from "./core/extensions/trailing-node";
+export { WorkItemTextDirection } from "./core/extensions/work-item-text-direction";
