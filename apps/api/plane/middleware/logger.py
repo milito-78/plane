@@ -14,6 +14,7 @@ from django.utils import timezone
 from rest_framework.request import Request
 
 # Module imports
+from plane.authentication import MATTERMOST_CALLBACK_PATH
 from plane.utils.ip_address import get_client_ip
 from plane.utils.exception_logger import log_exception
 from plane.bgtasks.logger_task import process_logs
@@ -58,8 +59,9 @@ class RequestLoggerMiddleware:
         user_agent = request.META.get("HTTP_USER_AGENT", "")
 
         # Log the request information
+        logged_path = request.path if request.path == MATTERMOST_CALLBACK_PATH else request.get_full_path()
         api_logger.info(
-            f"{request.method} {request.get_full_path()} {response.status_code}",
+            f"{request.method} {logged_path} {response.status_code}",
             extra={
                 "path": request.path,
                 "method": request.method,
@@ -112,6 +114,9 @@ class APITokenLogMiddleware:
             return "[Could not decode content]"
 
     def process_request(self, request, response, request_body):
+        if request.path == MATTERMOST_CALLBACK_PATH:
+            return
+
         api_key_header = "X-Api-Key"
         api_key = request.headers.get(api_key_header)
 

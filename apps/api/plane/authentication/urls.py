@@ -4,6 +4,7 @@
 
 from django.urls import path
 
+from .views.app.mattermost import MattermostCallbackEndpoint, MattermostInitiateEndpoint
 from .views import (
     CSRFTokenEndpoint,
     ForgotPasswordEndpoint,
@@ -47,6 +48,8 @@ from .views import (
 )
 
 urlpatterns = [
+    path("mattermost/", MattermostInitiateEndpoint.as_view(), name="mattermost-initiate"),
+    path("mattermost/callback/", MattermostCallbackEndpoint.as_view(), name="mattermost-callback"),
     # credentials
     path("sign-in/", SignInAuthEndpoint.as_view(), name="sign-in"),
     path("sign-up/", SignUpAuthEndpoint.as_view(), name="sign-up"),

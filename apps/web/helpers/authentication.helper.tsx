@@ -78,6 +78,12 @@ export enum EAuthenticationErrorCodes {
   GOOGLE_OAUTH_PROVIDER_ERROR = "5115",
   GITHUB_OAUTH_PROVIDER_ERROR = "5120",
   GITLAB_OAUTH_PROVIDER_ERROR = "5121",
+  MATTERMOST_NOT_CONFIGURED = "5200",
+  MATTERMOST_OAUTH_ERROR = "5201",
+  MATTERMOST_OAUTH_CANCELLED = "5202",
+  MATTERMOST_ACCOUNT_ERROR = "5203",
+  MATTERMOST_EMAIL_UNVERIFIED = "5204",
+  MATTERMOST_SIGNUP_DISABLED = "5205",
   // Reset Password
   INVALID_PASSWORD_TOKEN = "5125",
   EXPIRED_PASSWORD_TOKEN = "5130",
@@ -107,6 +113,11 @@ export type TAuthErrorInfo = {
   title: string;
   message: ReactNode;
 };
+
+export function getSignInUrl({ pathname, search, hash }: Pick<Location, "pathname" | "search" | "hash">): string {
+  const nextPath = `${pathname}${search}${hash}`;
+  return nextPath ? `/?${new URLSearchParams({ next_path: nextPath })}` : "/";
+}
 
 // TODO: move all error messages to translation files
 const errorCodeMessages: {
@@ -282,6 +293,40 @@ const errorCodeMessages: {
     title: `GitLab OAuth provider error`,
     message: () => `GitLab OAuth provider error. Please try again.`,
   },
+  [EAuthenticationErrorCodes.MATTERMOST_NOT_CONFIGURED]: {
+    title: "ورود با Mattermost در دسترس نیست",
+    message: () => "ورود با Mattermost در دسترس نیست. از روش فعلی ورود استفاده کنید یا با مدیر Plane تماس بگیرید.",
+  },
+  [EAuthenticationErrorCodes.MATTERMOST_OAUTH_ERROR]: {
+    title: "خطای ورود با Mattermost",
+    message: () => "ورود با Mattermost انجام نشد. دوباره تلاش کنید.",
+  },
+  [EAuthenticationErrorCodes.MATTERMOST_OAUTH_CANCELLED]: {
+    title: "لغو ورود با Mattermost",
+    message: () => "ورود با Mattermost لغو شد.",
+  },
+  [EAuthenticationErrorCodes.MATTERMOST_ACCOUNT_ERROR]: {
+    title: "خطای اتصال حساب Mattermost",
+    message: () => (
+      <span dir="rtl">
+        اتصال این حساب Mattermost ممکن نیست. از روش فعلی ورود استفاده کنید یا با مدیر Plane تماس بگیرید.
+      </span>
+    ),
+  },
+  [EAuthenticationErrorCodes.MATTERMOST_EMAIL_UNVERIFIED]: {
+    title: "ایمیل تأییدشده در دسترس نیست",
+    message: () => (
+      <span dir="rtl">
+        Mattermost ایمیل تأییدشده‌ای برای این حساب برنگرداند. ایمیل حساب را در Mattermost بررسی کنید.
+      </span>
+    ),
+  },
+  [EAuthenticationErrorCodes.MATTERMOST_SIGNUP_DISABLED]: {
+    title: "ثبت‌نام غیرفعال است",
+    message: () => (
+      <span dir="rtl">ثبت‌نام جدید در این نمونهٔ Plane غیرفعال است. برای دریافت دعوت‌نامه با مدیر تماس بگیرید.</span>
+    ),
+  },
 
   // Reset Password
   [EAuthenticationErrorCodes.INVALID_PASSWORD_TOKEN]: {
@@ -408,6 +453,12 @@ export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: s
     EAuthenticationErrorCodes.GOOGLE_OAUTH_PROVIDER_ERROR,
     EAuthenticationErrorCodes.GITHUB_OAUTH_PROVIDER_ERROR,
     EAuthenticationErrorCodes.GITLAB_OAUTH_PROVIDER_ERROR,
+    EAuthenticationErrorCodes.MATTERMOST_NOT_CONFIGURED,
+    EAuthenticationErrorCodes.MATTERMOST_OAUTH_ERROR,
+    EAuthenticationErrorCodes.MATTERMOST_OAUTH_CANCELLED,
+    EAuthenticationErrorCodes.MATTERMOST_ACCOUNT_ERROR,
+    EAuthenticationErrorCodes.MATTERMOST_EMAIL_UNVERIFIED,
+    EAuthenticationErrorCodes.MATTERMOST_SIGNUP_DISABLED,
     EAuthenticationErrorCodes.INVALID_PASSWORD_TOKEN,
     EAuthenticationErrorCodes.EXPIRED_PASSWORD_TOKEN,
     EAuthenticationErrorCodes.INCORRECT_OLD_PASSWORD,

@@ -10,8 +10,8 @@ import type { TOAuthConfigs } from "@plane/types";
 import { useCoreOAuthConfig } from "./core";
 import { useExtendedOAuthConfig } from "./extended";
 
-export const useOAuthConfig = (oauthActionText: string = "Continue"): TOAuthConfigs => {
-  const coreOAuthConfig = useCoreOAuthConfig(oauthActionText);
+export const useOAuthConfig = (oauthActionText: string, isSignUp: boolean): TOAuthConfigs => {
+  const coreOAuthConfig = useCoreOAuthConfig(oauthActionText, isSignUp);
   const extendedOAuthConfig = useExtendedOAuthConfig(oauthActionText);
   return {
     isOAuthEnabled: coreOAuthConfig.isOAuthEnabled || extendedOAuthConfig.isOAuthEnabled,

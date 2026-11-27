@@ -22,14 +22,18 @@ import type { Route } from "./+types/page";
 
 const issueService = new IssueService();
 
-export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function clientLoader({ params, request }: Route.ClientLoaderArgs) {
   const { workspaceSlug, projectId, issueId } = params;
 
   try {
     const data = await issueService.getIssueMetaFromURL(workspaceSlug, projectId, issueId);
 
     if (data) {
-      throw redirect(`/${workspaceSlug}/browse/${data.project_identifier}-${data.sequence_id}`);
+      const { pathname, search } = new URL(request.url);
+      const currentLocation = window.location;
+      const hash =
+        pathname === currentLocation.pathname && search === currentLocation.search ? currentLocation.hash : "";
+      throw redirect(`/${workspaceSlug}/browse/${data.project_identifier}-${data.sequence_id}${search}${hash}`);
     }
 
     return { error: true, workspaceSlug };

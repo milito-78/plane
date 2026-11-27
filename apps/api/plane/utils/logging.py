@@ -2,8 +2,21 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+import logging
 import logging.handlers as handlers
 import time
+
+from plane.authentication import MATTERMOST_CALLBACK_PATH
+
+
+class CallbackAccessLogFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        # Uvicorn supplies the request target as the third access log argument.
+        if isinstance(record.args, tuple) and len(record.args) == 5:
+            client, method, target, version, status = record.args
+            if isinstance(target, str) and target.partition("?")[0] == MATTERMOST_CALLBACK_PATH:
+                record.args = (client, method, MATTERMOST_CALLBACK_PATH, version, status)
+        return True
 
 
 class SizedTimedRotatingFileHandler(handlers.TimedRotatingFileHandler):

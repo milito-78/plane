@@ -14,6 +14,7 @@
 	reverse_proxy /api/* api:8000
 
 	reverse_proxy /auth/* api:8000
+	log_skip /auth/mattermost/callback/
 
 	reverse_proxy /static/* api:8000
 
@@ -24,6 +25,14 @@
 }
 
 {
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "^/auth/mattermost/callback/[?].*$" "/auth/mattermost/callback/"
+			}
+		}
+	}
 	{$CERT_EMAIL}
 	acme_ca {$CERT_ACME_CA:https://acme-v02.api.letsencrypt.org/directory} 
 	{$CERT_ACME_DNS}

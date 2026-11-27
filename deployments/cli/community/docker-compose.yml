@@ -116,6 +116,11 @@ services:
       - logs_api:/code/plane/logs
     environment:
       <<: [*app-env, *db-env, *redis-env, *minio-env, *aws-s3-env, *proxy-env]
+      IS_MATTERMOST_ENABLED: "${IS_MATTERMOST_ENABLED:-0}"
+      MATTERMOST_ORIGIN: "${MATTERMOST_ORIGIN:-}"
+      MATTERMOST_CLIENT_ID: "${MATTERMOST_CLIENT_ID:-}"
+      MATTERMOST_CLIENT_SECRET: "${MATTERMOST_CLIENT_SECRET:-}"
+      MATTERMOST_TRUST_MANAGED_EMAIL: "${MATTERMOST_TRUST_MANAGED_EMAIL:-0}"
     depends_on:
       - plane-db
       - plane-redis

@@ -46,6 +46,7 @@ from .issue import (
     IssueVersion,
     IssueDescriptionVersion,
 )
+from .mattermost_connection import MattermostConnection
 from .module import Module, ModuleIssue, ModuleLink, ModuleMember, ModuleUserProperties
 from .notification import EmailNotificationLog, Notification, UserNotificationPreference
 from .page import Page, PageLabel, PageLog, ProjectPage, PageVersion

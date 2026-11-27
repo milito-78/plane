@@ -15,6 +15,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.views import BaseAPIView
+from plane.authentication.provider.oauth.mattermost import get_mattermost_config
 from plane.db.models import Workspace
 from plane.license.api.permissions import InstanceAdminPermission
 from plane.license.api.serializers import InstanceSerializer
@@ -31,9 +32,21 @@ class InstanceEndpoint(BaseAPIView):
             return [InstanceAdminPermission()]
         return [AllowAny()]
 
-    @cache_response(60 * 60 * 2, user=False)
     @method_decorator(cache_control(private=True, max_age=12))
     def get(self, request):
+        response = self.get_cached_instance(request)
+        if "config" in response.data:
+            response.data = {
+                **response.data,
+                "config": {
+                    **response.data["config"],
+                    "is_mattermost_enabled": get_mattermost_config() is not None,
+                },
+            }
+        return response
+
+    @cache_response(60 * 60 * 2, user=False)
+    def get_cached_instance(self, request):
         instance = Instance.objects.first()
 
         # get the instance

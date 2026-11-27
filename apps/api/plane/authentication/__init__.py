@@ -2,3 +2,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+MATTERMOST_CALLBACK_PATH = "/auth/mattermost/callback/"
+

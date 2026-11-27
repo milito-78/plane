@@ -5,6 +5,7 @@
  */
 
 // plane imports
+import { MessagesSquare } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { API_BASE_URL } from "@plane/constants";
@@ -18,30 +19,34 @@ import googleLogo from "@/app/assets/logos/google-logo.svg?url";
 // hooks
 import { useInstance } from "@/hooks/store/use-instance";
 
-export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
+export const useCoreOAuthConfig = (oauthActionText: string, isSignUp: boolean): TOAuthConfigs => {
   //router
   const searchParams = useSearchParams();
   // query params
   const next_path = searchParams.get("next_path");
+  const query = next_path ? `?${new URLSearchParams({ next_path })}` : "";
   // theme
   const { resolvedTheme } = useTheme();
   // store hooks
   const { config } = useInstance();
   // derived values
+  const isMattermostEnabled =
+    config?.is_mattermost_enabled === true &&
+    (!isSignUp || config.enable_signup || Boolean(searchParams.get("invitation_id")));
   const isOAuthEnabled =
     (config &&
       (config?.is_google_enabled ||
         config?.is_github_enabled ||
         config?.is_gitlab_enabled ||
         config?.is_gitea_enabled)) ||
-    false;
+    isMattermostEnabled;
   const oAuthOptions: TOAuthOption[] = [
     {
       id: "google",
       text: `${oauthActionText} with Google`,
       icon: <img src={googleLogo} height={18} width={18} alt="Google Logo" />,
       onClick: () => {
-        window.location.assign(`${API_BASE_URL}/auth/google/${next_path ? `?next_path=${next_path}` : ``}`);
+        window.location.assign(`${API_BASE_URL}/auth/google/${query}`);
       },
       enabled: config?.is_google_enabled,
     },
@@ -57,7 +62,7 @@ export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
         />
       ),
       onClick: () => {
-        window.location.assign(`${API_BASE_URL}/auth/github/${next_path ? `?next_path=${next_path}` : ``}`);
+        window.location.assign(`${API_BASE_URL}/auth/github/${query}`);
       },
       enabled: config?.is_github_enabled,
     },
@@ -66,7 +71,7 @@ export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
       text: `${oauthActionText} with GitLab`,
       icon: <img src={gitlabLogo} height={18} width={18} alt="GitLab Logo" />,
       onClick: () => {
-        window.location.assign(`${API_BASE_URL}/auth/gitlab/${next_path ? `?next_path=${next_path}` : ``}`);
+        window.location.assign(`${API_BASE_URL}/auth/gitlab/${query}`);
       },
       enabled: config?.is_gitlab_enabled,
     },
@@ -75,9 +80,18 @@ export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
       text: `${oauthActionText} with Gitea`,
       icon: <img src={giteaLogo} height={18} width={18} alt="Gitea Logo" />,
       onClick: () => {
-        window.location.assign(`${API_BASE_URL}/auth/gitea/${next_path ? `?next_path=${next_path}` : ``}`);
+        window.location.assign(`${API_BASE_URL}/auth/gitea/${query}`);
       },
       enabled: config?.is_gitea_enabled,
+    },
+    {
+      id: "mattermost",
+      text: isSignUp ? "ثبت‌نام با Mattermost" : "ورود با Mattermost",
+      icon: <MessagesSquare size={18} aria-hidden="true" />,
+      onClick: () => {
+        window.location.assign(`/auth/mattermost/${query}`);
+      },
+      enabled: isMattermostEnabled,
     },
   ];
 
